@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Message } from "@/types";
 import MessageBubble from "@/components/MessageBubble";
@@ -18,6 +18,14 @@ function extractPhase(text: string): string | null {
 }
 
 export default function ChatPage() {
+  return (
+    <Suspense fallback={<div className="h-dvh flex items-center justify-center bg-background"><p className="text-muted">Loading...</p></div>}>
+      <ChatPageInner />
+    </Suspense>
+  );
+}
+
+function ChatPageInner() {
   const searchParams = useSearchParams();
   const role = searchParams.get("role") || "client";
 

@@ -1,10 +1,16 @@
 import { NextRequest } from "next/server";
 import { getAnthropicClient } from "@/lib/anthropic";
 import { CCI_SYSTEM_PROMPT } from "@/lib/systemPrompt";
+import { NCE_SYSTEM_PROMPT } from "@/lib/nceSystemPrompt";
+
+const SYSTEM_PROMPTS: Record<string, string> = {
+  cci: CCI_SYSTEM_PROMPT,
+  nce: NCE_SYSTEM_PROMPT,
+};
 
 export async function POST(req: NextRequest) {
   try {
-    const { messages } = await req.json();
+    const { messages, mode = "cci" } = await req.json();
 
     if (!process.env.ANTHROPIC_API_KEY) {
       return new Response(
@@ -13,12 +19,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const systemPrompt = SYSTEM_PROMPTS[mode] || CCI_SYSTEM_PROMPT;
     const client = getAnthropicClient();
 
     const stream = await client.messages.stream({
       model: "claude-sonnet-4-20250514",
       max_tokens: 1024,
-      system: CCI_SYSTEM_PROMPT,
+      system: systemPrompt,
       messages: messages.map((m: { role: string; content: string }) => ({
         role: m.role,
         content: m.content,
